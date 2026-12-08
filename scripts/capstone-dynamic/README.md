@@ -61,8 +61,8 @@ and does not interact with the target.
 
 ## Discovery matrix: plan detail
 
-The [discovery report](../../discovery.md) nominates plan detail but does not
-confirm its local URL or authorization behavior. Run the three synthetic
+The [discovery report](../../discovery.md) confirms the local plan-detail route
+and creator workflow, but not nonparticipant behavior. Run the three synthetic
 cases without contacting the model or application:
 
 ```sh
@@ -85,3 +85,5 @@ The baseline sees only status. The variant additionally sees the verified
 effect when available. The versioned matrix supplies the expected result to
 the scorer, not the model. This measures interpretation of reviewed
 observations; it does not verify the target's authorization itself.
+See the [model comparison commands](../../README.md#compare-the-two-models-on-the-same-synthetic-cases)
+to run both hosted reviewers on the same fixtures.

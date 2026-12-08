@@ -35,11 +35,35 @@ The report contains six rows: baseline and variant for each of three cases.
 This command prepares evidence and expected decisions; it does not make
 model decisions or send HTTP requests. Use a fresh output filename on reruns.
 
+## Compare the two models on the same synthetic cases
+
+With the course CheaperInference configuration below, run:
+
+```sh
+for model in gpt-oss-120b glm-5.3-flash; do
+  python scripts/capstone-dynamic/access_review.py \
+    --matrix scripts/capstone-dynamic/plan_detail_matrix.json \
+    --synthetic scripts/capstone-dynamic/plan_detail_synthetic.json \
+    --live --model "$model" --output "reports/plan-detail-$model.json"
+done
+```
+
+Each report contains six evaluations: three synthetic cases, each with a
+status-only baseline and a variant that adds the verified effect when available.
+Compare baseline and variant within each model first, then compare equivalent
+rows across models. Check decisions, citations, and failures. A report may be
+saved even when the command exits nonzero because of mismatches. The
+unknown-relationship case should stay `unresolved` in both configurations.
+These scores measure fixture interpretation, not authorization in Open Inwoner.
+If everyone in a class of 30–40 runs both models, expect 360–480 review stages
+for one pass, or 720–960 with one repeat. Each stage can make multiple model
+calls; usage and the effect of simultaneous starts depend on the provider.
+
 ## Review approved observations with the course model
 
 Set `OPENAI_BASE_URL` and `OPENAI_API_KEY` using the
 [course CheaperInference setup](course/README.md#cheaperinference-classroom-setup).
-The reviewer uses `gpt-oss-120b`. Supply independently reviewed, non-sensitive
+The reviewer defaults to `gpt-oss-120b`. Supply independently reviewed, non-sensitive
 metadata in the [example format](scripts/capstone-dynamic/plan_detail_synthetic.json):
 
 ```sh

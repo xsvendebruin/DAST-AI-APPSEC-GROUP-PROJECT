@@ -11,6 +11,7 @@ from profile_check import (
     HERE, CHEAPERINFERENCE_URL, HOSTED_COMPARE_MODEL, HOSTED_TIMEOUT_SECONDS,
     course_settings, create_chat_model, review, score, summarize,
 )
+from course_chat import HOSTED_MODEL
 
 CHECKS = {
     "anonymous": ("Deny anonymous access to the protected page.", "denied"),
@@ -83,8 +84,13 @@ def main():
     source.add_argument("--captures", type=Path, help="Reviewed, normalized metadata JSON")
     parser.add_argument("--matrix", type=Path, help="Versioned case definitions and expected decisions")
     parser.add_argument("--live", action="store_true", help="Run the hosted reviewer")
+    parser.add_argument("--model", choices=(HOSTED_COMPARE_MODEL, HOSTED_MODEL),
+                        help="Hosted model override (requires --live)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.model is not None and not args.live:
+        parser.error("--model requires --live")
+    model_id = args.model or HOSTED_COMPARE_MODEL
     try:
         path = args.synthetic or args.captures
         matrix = Matrix.model_validate_json(args.matrix.read_bytes()) if args.matrix else None
@@ -92,7 +98,7 @@ def main():
         if args.live and (course_settings().get("OPENAI_BASE_URL") or "").rstrip("/") != CHEAPERINFERENCE_URL:
             raise ValueError("Configure the course CheaperInference endpoint before using live review")
         model = create_chat_model(
-            HOSTED_COMPARE_MODEL, format=None, default_timeout=HOSTED_TIMEOUT_SECONDS,
+            model_id, format=None, default_timeout=HOSTED_TIMEOUT_SECONDS,
         ) if args.live else None
         with args.output.open("x", encoding="utf-8") as output:
             for row in rows:
@@ -107,7 +113,7 @@ def main():
                           f"(expected {row['expected']})", flush=True)
             report = {
                 "source": "synthetic" if args.synthetic else "manually_reviewed_capture_metadata",
-                "model": HOSTED_COMPARE_MODEL if args.live else None,
+                "model": model_id if args.live else None,
                 "runs": rows,
             }
             if matrix is not None:

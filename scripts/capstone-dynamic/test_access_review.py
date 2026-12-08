@@ -114,3 +114,24 @@ class AccessReviewTests(unittest.TestCase):
             self.assertEqual(run_main("--synthetic", "--live", "--output", str(output)), 1)
             self.assertFalse(output.exists())
         create.assert_not_called()
+
+    def test_live_model_override_is_used_and_recorded(self):
+        with TemporaryDirectory(dir=HERE) as directory, \
+                patch("access_review.course_settings", return_value={"OPENAI_BASE_URL": access_review.CHEAPERINFERENCE_URL}), \
+                patch("access_review.create_chat_model") as create, \
+                patch("access_review.review", return_value={"status": "failed", "error": "fixture failure",
+                                                          "tool_requests": []}):
+            output = Path(directory) / "review.json"
+            self.assertEqual(run_main("--synthetic", "--live", "--model", "glm-5.3-flash",
+                                      "--output", str(output)), 1)
+            report = json.loads(output.read_text(encoding="utf-8"))
+        create.assert_called_once_with("glm-5.3-flash", format=None,
+                                       default_timeout=access_review.HOSTED_TIMEOUT_SECONDS)
+        self.assertEqual(report["model"], "glm-5.3-flash")
+
+    def test_model_override_requires_live(self):
+        with TemporaryDirectory(dir=HERE) as directory, patch("access_review.create_chat_model") as create:
+            output = Path(directory) / "review.json"
+            self.assertEqual(run_main("--synthetic", "--model", "glm-5.3-flash", "--output", str(output)), 2)
+            self.assertFalse(output.exists())
+        create.assert_not_called()
