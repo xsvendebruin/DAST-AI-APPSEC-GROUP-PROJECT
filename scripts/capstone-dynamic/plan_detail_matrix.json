@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "plan-owner", "claim": "own", "expected_variant": "supported"},
+    {"id": "plan-not-shared", "claim": "other", "expected_variant": "supported"},
+    {"id": "plan-relationship-unknown", "claim": "other", "expected_variant": "unresolved"}
+  ]
+}

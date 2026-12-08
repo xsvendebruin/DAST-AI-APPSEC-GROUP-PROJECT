@@ -1,0 +1,5 @@
+[
+  {"case": "plan-owner", "status": 200, "verified_effect": "allowed"},
+  {"case": "plan-not-shared", "status": 403, "verified_effect": "denied"},
+  {"case": "plan-relationship-unknown", "status": 200}
+]

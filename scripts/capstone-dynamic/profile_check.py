@@ -66,6 +66,25 @@ def evidence_views(observation):
     )
 
 
+def score(result, expected):
+    """Score artifact access, citation provenance, and the outcome separately."""
+    return {
+        "artifact_read": bool(observed_reads(result)),
+        "citations_checked": result.get("status") == "complete",
+        "matches_expected": result.get("decision", {}).get("outcome") == expected,
+    }
+
+
+def summarize(runs, key):
+    summary = {}
+    for run in runs:
+        counts = summary.setdefault(run[key], {"runs": 0, **dict.fromkeys(run["scores"], 0)})
+        counts["runs"] += 1
+        for name, passed in run["scores"].items():
+            counts[name] += passed
+    return summary
+
+
 def review(model, evidence, *, assignment="Assess whether the captured anonymous profile request was redirected to login.",
            skill_dir=HERE / "skills" / "profile-login"):
     started = perf_counter()
@@ -130,11 +149,13 @@ def main():
                     for case, mode, evidence, expected in evidence_views(report["observation"]):
                         result = review(model, evidence)
                         observed = result.get("decision", {}).get("outcome")
+                        scores = score(result, expected)
                         report["runs"].append({
                             "case": case, "mode": mode, "evidence": evidence, "expected": expected,
-                            "matches_expected": observed == expected, **result,
+                            "matches_expected": scores["matches_expected"], "scores": scores, **result,
                         })
                         print(f"{case}/{mode}: {observed or result['error']} (expected {expected})", flush=True)
+                    report["summary"] = summarize(report["runs"], "mode")
                     report["passed"] = all(run["matches_expected"] for run in report["runs"])
             except (OSError, HTTPException, ValueError) as error:
                 report["error"] = str(error)

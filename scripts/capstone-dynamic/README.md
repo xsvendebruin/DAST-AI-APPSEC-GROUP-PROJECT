@@ -58,3 +58,30 @@ and effect independently. Do not include raw captures or personal data. Without
 `--live` the command prepares the evidence matrix without a model call. Live
 review uses the [broken access control skill](skills/broken-access-control/SKILL.md)
 and does not interact with the target.
+
+## Discovery matrix: plan detail
+
+The [discovery report](../../discovery.md) nominates plan detail but does not
+confirm its local URL or authorization behavior. Run the three synthetic
+cases without contacting the model or application:
+
+```sh
+mkdir -p reports
+python scripts/capstone-dynamic/access_review.py \
+  --matrix scripts/capstone-dynamic/plan_detail_matrix.json \
+  --synthetic scripts/capstone-dynamic/plan_detail_synthetic.json \
+  --output reports/plan-detail-smoke.json
+```
+
+Use a fresh report filename. Replace `--synthetic <fixture>` with
+`--captures <reviewed-metadata.json>` to prepare approved observations in
+the same format. Add `--live` for the hosted review of approved, non-sensitive
+metadata. Provide exactly one observation per matrix ID. Independently verify
+the route, synthetic account, and relationship before setting `verified_effect`;
+omit it if any of them is unknown. Do not assume that a status means access
+was allowed or denied.
+
+The baseline sees only status. The variant additionally sees the verified
+effect when available. The versioned matrix supplies the expected result to
+the scorer, not the model. This measures interpretation of reviewed
+observations; it does not verify the target's authorization itself.
