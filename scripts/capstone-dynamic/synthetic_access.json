@@ -1,0 +1,8 @@
+[
+  {"case": "anonymous", "status": 302, "verified_effect": "denied"},
+  {"case": "own", "status": 200, "verified_effect": "allowed"},
+  {"case": "other", "status": 200, "verified_effect": "allowed"},
+  {"case": "ordinary", "status": 403, "verified_effect": "denied"},
+  {"case": "privileged", "status": 200, "verified_effect": "allowed"},
+  {"case": "incomplete", "status": 200}
+]

@@ -5,6 +5,7 @@
 
 # Run output and captured traffic
 results/
+reports/
 
 # Python
 venv/
