@@ -11,7 +11,10 @@ python -m pip install -r course/requirements.txt
 ```
 
 Start the local Open Inwoner test instance at `127.0.0.1:9000`.
-The harness sends only anonymous GETs to the fixed profile and login routes.
+The harness sends only anonymous GETs to the fixed `/profile/` and
+`/accounts/login/` routes plus the fixed public `/products/` control in
+`--capture-only` mode. This mode prints the observed statuses, writes a
+JSON report with both checks, and does not call a model.
 
 ```sh
 mkdir -p reports

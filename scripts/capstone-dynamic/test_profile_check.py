@@ -33,11 +33,11 @@ class ScriptedReviewer(FakeMessagesListChatModel):
 class ProfileCheckTests(unittest.TestCase):
     def test_capture_follows_only_expected_local_login_and_redacts_metadata(self):
         with patch("profile_check.get_local", side_effect=[
-            (302, "/accounts/login/?next=%2Fmijn-profiel%2F"), (200, None),
+            (302, "/accounts/login/?next=%2Fprofile%2F"), (200, None),
         ]) as get:
             observation = capture()
         self.assertEqual([call.args[0] for call in get.call_args_list],
-                         ["/mijn-profiel/", "/accounts/login/?next=/mijn-profiel/"])
+                         ["/profile/", "/accounts/login/?next=/profile/"])
         self.assertEqual(evidence_views(observation)[-1][2:], ({"final_status": 200}, "unresolved"))
 
         with patch("profile_check.get_local", return_value=(302, "//example.org/accounts/login/")) as get:
@@ -64,23 +64,23 @@ class ProfileCheckTests(unittest.TestCase):
                 self.assertEqual(result.get("error"), error)
 
     def test_capture_stops_before_login_request_for_unexpected_redirects(self):
-        for location in ["/accounts/login/?next=/elders/", "/accounts/login/?next=/mijn-profiel/&x=1",
-                         "/accounts/login/?next=/mijn-profiel/#top", "http://127.0.0.1:9000/accounts/login/"]:
+        for location in ["/accounts/login/?next=/elders/", "/accounts/login/?next=/profile/&x=1",
+                         "/accounts/login/?next=/profile/#top", "http://127.0.0.1:9000/accounts/login/"]:
             with self.subTest(location=location), \
                     patch("profile_check.get_local", return_value=(302, location)) as get:
                 with self.assertRaises(ValueError):
                     capture()
-                get.assert_called_once_with("/mijn-profiel/")
+                get.assert_called_once_with("/profile/")
         with patch("profile_check.get_local", return_value=(200, None)) as get, self.assertRaises(ValueError):
             capture()
         get.assert_called_once()
         with patch("profile_check.get_local", side_effect=[
-            (302, "/accounts/login/?next=/mijn-profiel/"), (500, None),
+            (302, "/accounts/login/?next=/profile/"), (500, None),
         ]), self.assertRaises(ValueError):
             capture()
 
     def test_capture_only_writes_allowlisted_metadata_without_model_call(self):
-        responses = [(302, "/accounts/login/?next=/mijn-profiel/"), (200, None)]
+        responses = [(200, None), (302, "/accounts/login/?next=/profile/"), (200, None)]
         with TemporaryDirectory(dir=HERE) as directory, \
                 patch("profile_check.get_local", side_effect=responses), \
                 patch("profile_check.create_chat_model") as create:
@@ -90,10 +90,24 @@ class ProfileCheckTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 run_main("--capture-only", "--output", str(output))
         create.assert_not_called()
-        self.assertEqual(set(report), {"target", "observation"})
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["public_control"], {
+            "request_path": "/products/", "expected_status": 200, "status": 200, "passed": True,
+        })
         self.assertEqual(set(report["observation"]), {
             "request_path", "role", "initial_status", "login_redirect_path", "next", "final_path", "final_status",
         })
+
+    def test_capture_only_reports_failed_public_control_even_when_profile_redirects(self):
+        responses = [(503, None), (302, "/accounts/login/?next=/profile/"), (200, None)]
+        with TemporaryDirectory(dir=HERE) as directory, \
+                patch("profile_check.get_local", side_effect=responses):
+            output = Path(directory) / "capture.json"
+            self.assertEqual(run_main("--capture-only", "--output", str(output)), 1)
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["public_control"]["status"], 503)
+        self.assertEqual(report["observation"]["initial_status"], 302)
 
     def test_scores_separate_artifact_citation_and_outcome(self):
         read = [{"status": "ok", "artifact_id": "capture", "start_line": 1, "end_line": 1}]

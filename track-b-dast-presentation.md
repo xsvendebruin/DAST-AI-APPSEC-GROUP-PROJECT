@@ -1,5 +1,7 @@
 # Track B · DAST on Open Inwoner
 
+**In plain English:** We checked the running app first. A signed-in test user could open a plan they created, a listed conversation, and their own profile. Without signing in, the profile sent us to the login page. Separately, we checked whether two AI models could tell the difference between “the server returned HTTP 200” and “the creator actually saw the plan.” GPT could once we added who opened it and what page appeared. GLM’s reply did not match the required format.
+
 ## 1 · Define and evaluate
 
 - **Security question:** Can only participants view a collaboration plan?
@@ -21,7 +23,17 @@
 
 ## 3 · Execute and investigate
 
-**Runtime observation:** A signed-in synthetic creator opened a listed plan on port 9000. The response was HTTP 200 and displayed the plan goal. The hosted models reviewed only the normalized record, not the site.
+**Live checks on port 9000:** All three discovery routes were checked again on December 8, 2026, through normal browser navigation or a terminal request. No AI model was involved in these live checks.
+
+| Live check | Result |
+| --- | --- |
+| Plan detail, signed in | **200**; the creator saw the plan goal |
+| Conversation, signed in | **200**; synthetic messages were visible |
+| Profile, signed in | **200**; the test user saw their own profile |
+| Profile, anonymous | **302** to login; only the login page returned **200** |
+| Public control `/products/`, anonymous | **200** |
+
+**Separate model replay:** The hosted models reviewed only the earlier normalized plan observation, not the site. The conversation and profile checks were not model runs.
 
 | Same browser capture | Baseline: HTTP status only | Variant: status + reviewed effect |
 | --- | --- | --- |
@@ -39,4 +51,4 @@
 - **Browser replay:** We added two independently reviewed labels to the same observation: `plan_creator` and `plan_detail`. Both status-only baselines stayed `unresolved`. In the enriched variant, GPT changed from `unresolved` to **`supported`**, with citations passing the harness checks; GLM still returned **`invalid_output`**.
 - **Limit:** This supports only the observed creator's access, not the full participant-only policy. Nonparticipant behavior remains unverified. These are case-level results, not vulnerability precision or recall.
 
-**Execution records:** The [sanitized JSON report](track-b-dast-results.json) keeps synthetic runs separate from browser replays and records expected and actual decisions, citation ranges, and failure categories. Citation line numbers refer to the one-based `capture_lines` array in each row.
+**Execution records:** The [live discovery coverage report](track-b-discovery-coverage.md) lists the runtime checks and what remains untested. The separate [sanitized JSON report](track-b-dast-results.json) contains model replays and synthetic evaluations, with expected and actual decisions, citation ranges, and failure categories. Citation line numbers refer to the one-based `capture_lines` array in each row.

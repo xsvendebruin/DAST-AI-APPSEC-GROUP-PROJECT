@@ -19,7 +19,7 @@
 
 ## Three discovery targets and acceptance criteria
 
-All three target routes were confirmed through normal signed-in navigation. The signed-in observations do not establish what a different account or an anonymous visitor can see.
+All three target routes were confirmed through normal signed-in navigation. See the [coverage report](track-b-discovery-coverage.md) for the separate anonymous profile check and what remains untested.
 
 **Team-confirmed plan detail policy:** Only plan participants should be able to view plan details. Creating the plan or holding a staff role is not sufficient without participation. This is the expected policy, not a runtime finding.
 
@@ -27,7 +27,7 @@ All three target routes were confirmed through normal signed-in navigation. The 
 | --- | --- | --- | --- |
 | P1 | **Samenwerken — plan detail**, [`collaborate:plan_detail`](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/cms/collaborate/urls.py#L36) | A participant can view the synthetic plan; a nonparticipant should see no plan content. An HTTP status alone does not establish either outcome. | Independently confirm the synthetic accounts' participant relationships before assigning a verified effect. |
 | P2 | **Berichten — conversation**, [conversation route](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/cms/inbox/urls.py#L13) | A participant can view the synthetic conversation. Evidence for a nonparticipant must show no private message content. | Confirm participant membership independently before drawing an access-control conclusion. |
-| P3 | **Mijn profiel — profile detail**, [`profile:detail`](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/cms/profile/urls.py#L112) | The signed-in test account sees its profile. An anonymous capture of the confirmed route should show a redirect to login and no profile content, as expected by the [upstream test](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/accounts/tests/test_profile_views.py#L103). | This tests authentication, not object-level isolation. The anonymous profile outcome is not yet verified. |
+| P3 | **Mijn profiel — profile detail**, [`profile:detail`](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/cms/profile/urls.py#L112) | The signed-in test account sees its profile. The anonymous request should redirect to login, as expected by the [upstream test](https://github.com/maykinmedia/open-inwoner/blob/8b86b59029cf4b48d042184bc080d0ad743b6a97/src/open_inwoner/accounts/tests/test_profile_views.py#L103). | The anonymous redirect was verified locally. This checks the login requirement, not object-level isolation. |
 
 ## Handoff
 

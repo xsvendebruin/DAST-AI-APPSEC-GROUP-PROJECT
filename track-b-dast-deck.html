@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP 200 Is Not Proof · Track B</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --panel:#121b30; --line:#34405a; --text:#f3f6ff; --muted:#b0bfd9; --lime:#cbff66; --cyan:#79ddff; --warn:#ffc384; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:clamp(1rem,1.55vw,1.35rem)/1.5 system-ui,sans-serif; }
+  main { max-width:1160px; margin:auto; }
+  section { min-height:calc(100svh - 5rem); padding:clamp(1.4rem,5vw,4.4rem); display:flex; flex-direction:column; justify-content:center; gap:1.1rem; }
+  section[hidden] { display:none; }
+  h1,h2,p,pre { margin:0; }
+  h1,h2 { line-height:1.06; letter-spacing:-.05em; }
+  h1 { font-size:clamp(3rem,8.7vw,7rem); }
+  h2 { font-size:clamp(2rem,5.2vw,4.2rem); }
+  code,pre,.kicker,.controls { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+  .kicker { color:var(--cyan); font-size:.85rem; letter-spacing:.1em; }
+  .lime { color:var(--lime); }
+  .warn { color:var(--warn); }
+  .quiet { color:var(--muted); }
+  a { color:var(--cyan); }
+  .panel,pre { border:1px solid var(--line); background:var(--panel); border-radius:.65rem; padding:1rem 1.2rem; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.92em; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .steps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; }
+  .steps li { padding:.8rem; border-top:2px solid var(--cyan); background:var(--panel); }
+  .steps strong { display:block; margin-bottom:.25rem; color:var(--cyan); }
+  table { width:100%; border-collapse:collapse; font-size:.9em; }
+  caption { text-align:left; padding-bottom:.5rem; color:var(--muted); }
+  th,td { text-align:left; padding:.55rem .45rem; border-bottom:1px solid var(--line); }
+  th { color:var(--cyan); }
+  .controls { position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:1rem; min-height:5rem; padding:.6rem; background:var(--bg); border-top:1px solid var(--line); font-size:.9rem; }
+  button { font:inherit; background:var(--panel); color:var(--text); border:1px solid var(--line); padding:.55rem .85rem; border-radius:.4rem; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:2px solid var(--lime); outline-offset:4px; }
+  @media(max-width:640px) { .grid { grid-template-columns:1fr; } .steps { grid-template-columns:repeat(2,minmax(0,1fr)); } table { font-size:.78em; } }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    html,body { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    main { max-width:none; }
+    section,section[hidden] { display:flex; min-height:0; height:210mm; padding:16mm; break-after:page; }
+    section:last-child { break-after:auto; }
+    .controls { display:none; }
+  }
+</style>
+<main>
+  <section>
+    <p class="kicker">OPEN INWONER v2.5.1 / TRACK B / DAST</p>
+    <h1>HTTP 200<br><span class="lime">is not proof.</span></h1>
+    <p>A 200 means the server answered successfully. It doesn’t tell us <strong>who</strong> opened the page or <strong>what</strong> they saw.</p>
+    <pre><span class="quiet">$ scope</span>  localhost:9000
+<span class="cyan">GET</span>      /collaborate/&lt;uuid&gt;/
+<span class="quiet">rules</span>    read-only · synthetic accounts · participant-only policy</pre>
+    <p class="quiet">Our question: Can only participants see the plan’s goals, notes, and files?</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 / DEFINE &amp; EVALUATE</p>
+    <h2>Two checks:<br><span class="lime">the app and the AI.</span></h2>
+    <div class="grid">
+      <div class="panel"><strong>1. Check the app</strong><p>We opened a plan, a conversation, and our own profile while signed in. We then checked the profile without signing in.</p></div>
+      <div class="panel"><strong>2. Check the AI</strong><p>Can two models tell what the browser actually showed? We also gave them three made-up cases with known answers: allowed, denied, and not enough information.</p></div>
+    </div>
+    <p class="quiet">All three discovery targets were checked live. Only the plan observation was replayed with the models.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 / DESIGN &amp; IMPLEMENT</p>
+    <h2>The browser visits.<br><span class="lime">The model reviews.</span></h2>
+    <ol class="steps">
+      <li><strong>01 / Capture</strong>Local browser</li>
+      <li><strong>02 / Verify</strong>Human-reviewed labels</li>
+      <li><strong>03 / Review</strong>One DeepAgents stage</li>
+      <li><strong>04 / Score</strong>Checked JSON report</li>
+    </ol>
+    <p>We wrote down what we saw in the browser. The models read only that short record through a read-only tool, guided by the Broken Access Control skill. No site access, passwords, cookies, or full pages.</p>
+    <pre><span class="quiet">baseline</span>  HTTP status only
+<span class="cyan">variant</span>   HTTP status + reviewed effect
+<span class="lime">replay</span>    add verified relationship and page type</pre>
+  </section>
+
+  <section>
+    <p class="kicker">03 / EXECUTE &amp; INVESTIGATE</p>
+    <h2>What did the app<br><span class="lime">actually show?</span></h2>
+    <table>
+      <caption>Fresh live checks on port 9000 · December 8, 2026</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">HTTP</th><th scope="col">What we saw</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Plan detail · signed in</th><td>200</td><td>The plan goal</td></tr>
+        <tr><th scope="row">Conversation · signed in</th><td>200</td><td>Synthetic messages</td></tr>
+        <tr><th scope="row">Profile · signed in</th><td>200</td><td>Our test profile</td></tr>
+        <tr><th scope="row">Profile · anonymous</th><td>302</td><td>Redirect to login; login returned 200</td></tr>
+        <tr><th scope="row">Public page · anonymous</th><td>200</td><td>Public control responded normally</td></tr>
+      </tbody>
+    </table>
+    <p class="quiet">Signed-in checks ran in the browser; anonymous checks ran in the terminal. No model was called.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 / EXECUTE &amp; INVESTIGATE / MODEL REPLAY</p>
+    <h2>What could the AI<br><span class="lime">actually tell?</span></h2>
+    <table>
+      <caption>Earlier plan observation replayed with both models · no new HTTP requests</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Only HTTP 200</th><th scope="col">+ Access observed</th><th scope="col">+ Who and what</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">gpt-oss-120b</th><td>unresolved</td><td>unresolved</td><td class="lime">supported</td></tr>
+        <tr><th scope="row">glm-5.3-flash</th><td>unresolved</td><td>invalid output</td><td class="warn">invalid output</td></tr>
+      </tbody>
+    </table>
+    <p class="panel">When we added <strong>who</strong> (the plan creator) and <strong>what</strong> (the plan detail page), GPT confirmed the observed access. GLM’s reply didn’t match the required format. That was a review failure, not a website failure.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 / IMPROVE &amp; MEASURE</p>
+    <h2>Read the evidence.<br><span class="lime">Don’t overclaim.</span></h2>
+    <table>
+      <caption>Synthetic runs · same six evaluations per model</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Evidence reads before → after ID fix</th><th scope="col">Expected decisions matched after</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">gpt-oss-120b</th><td>0/6 → <span class="lime">6/6</span></td><td>5/6</td></tr>
+        <tr><th scope="row">glm-5.3-flash</th><td>4/6 → <span class="lime">6/6</span></td><td>3/6</td></tr>
+      </tbody>
+    </table>
+    <p>Giving both models the exact name of the evidence file helped them read it. Both still said “not enough information” when the user’s relationship to the plan was unknown.</p>
+    <p class="panel"><strong class="lime">We know:</strong> Regular signed-in access worked on all three routes, and the anonymous profile redirected to login. <strong class="warn">We don’t know:</strong> Whether a nonparticipant would be blocked from a plan or conversation.</p>
+    <p><a href="https://github.com/xsvendebruin/DAST-AI-APPSEC-GROUP-PROJECT/blob/3187e12/track-b-dast-results.json">32 scored records ↗</a></p>
+  </section>
+</main>
+<nav class="controls" aria-label="Slide navigation" hidden>
+  <button id="previous" type="button">← Back</button>
+  <output id="position" aria-live="polite"></output>
+  <button id="next" type="button">Next →</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('main section')];
+  const previous = document.querySelector('#previous');
+  const next = document.querySelector('#next');
+  const position = document.querySelector('#position');
+  let current = 0;
+  function show(index) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    position.textContent = `${current + 1} / ${slides.length}`;
+    window.scrollTo(0, 0);
+  }
+  previous.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    const target = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    show(target);
+  });
+  document.querySelector('nav').hidden = false;
+  show(0);
+</script>
+</html>

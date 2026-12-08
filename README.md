@@ -22,6 +22,26 @@ mkdir -p reports
 If you already have this branch checked out, pull it and run
 `git submodule update --init` before installing the requirements.
 
+## Run the local live authentication check
+
+With the Python environment active and Open Inwoner running at
+`127.0.0.1:9000`, run from the repository root:
+
+```sh
+mkdir -p reports
+python scripts/capstone-dynamic/profile_check.py --capture-only \
+  --output reports/profile-$(date +%Y%m%d-%H%M%S).json
+```
+
+This first checks that the public control `/products/` returns HTTP 200.
+It then checks that an anonymous GET to `/profile/` redirects to the local
+login page, which must also return HTTP 200. The JSON records both cases,
+an overall `passed` flag, statuses
+and route labels, not response bodies or session data. No AI provider or
+credentials are needed. Unexpected status, redirect, or connection errors
+return a nonzero exit code. This checks the login requirement, not
+authorization between accounts.
+
 ## Run the offline smoke test
 
 ```sh

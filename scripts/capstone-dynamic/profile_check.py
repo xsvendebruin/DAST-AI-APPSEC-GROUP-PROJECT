@@ -22,8 +22,9 @@ from agent_workflow import (
 from course_chat import CHEAPERINFERENCE_URL, HOSTED_COMPARE_MODEL, course_settings, create_chat_model
 from source_reader import FixtureStore
 
-PROFILE = "/mijn-profiel/"
+PROFILE = "/profile/"
 LOGIN = "/accounts/login/"
+PUBLIC_CONTROL = "/products/"
 LIKELY_REDIRECTS = {301, 302, 303, 307, 308}
 
 
@@ -142,8 +143,22 @@ def main():
         with args.output.open("x", encoding="utf-8") as output:
             report = {"target": "http://127.0.0.1:9000"}
             try:
+                if args.capture_only:
+                    status, _ = get_local(PUBLIC_CONTROL)
+                    control_passed = status == 200
+                    report["public_control"] = {
+                        "request_path": PUBLIC_CONTROL, "expected_status": 200,
+                        "status": status, "passed": control_passed,
+                    }
+                    print(f"Anonymous GET {PUBLIC_CONTROL}: HTTP {status} (expected 200)",
+                          file=sys.stdout if control_passed else sys.stderr)
                 report["observation"] = capture()
-                if not args.capture_only:
+                if args.capture_only:
+                    observation = report["observation"]
+                    print(f"Anonymous GET {PROFILE}: HTTP {observation['initial_status']} "
+                          f"to {LOGIN} (HTTP {observation['final_status']})")
+                    report["passed"] = control_passed
+                else:
                     if (course_settings().get("OPENAI_BASE_URL") or "").rstrip("/") != CHEAPERINFERENCE_URL:
                         raise ValueError("Configure the course CheaperInference endpoint before using live review")
                     model = create_chat_model(
@@ -164,6 +179,7 @@ def main():
                     report["passed"] = all(run["matches_expected"] for run in report["runs"])
             except (OSError, HTTPException, ValueError) as error:
                 report["error"] = str(error)
+                report["passed"] = False
                 print(f"Run failed: {error}", file=sys.stderr)
             json.dump(report, output, indent=2)
             output.write("\n")
