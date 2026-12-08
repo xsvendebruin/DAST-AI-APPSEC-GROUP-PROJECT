@@ -1,0 +1,107 @@
+# Task: Build the Track B DAST workflow for Open Inwoner, offline
+
+## Where things are
+- `<WORK_DIR>` is the folder you are running in: the group project repository `DAST-AI-APPSEC-GROUP-PROJECT`. **Write every new file inside `<WORK_DIR>`, and nowhere else.**
+- `<COURSE_REPO>` is the course repository, which you only read. From `<WORK_DIR>` it is at the relative path `../../bhat repo/nextgen` (it contains `docs/` and `scripts/`). Code must read this location from a setting: the `COURSE_REPO` environment variable, falling back to `config/project.json`, with that relative path as the default. Never hard-code an absolute path, because teammates have different folder layouts.
+- Paths below that start with `docs/` or `scripts/` are inside `<COURSE_REPO>`. All other paths are inside `<WORK_DIR>`.
+
+## Your sources: everything you need is local
+1. `OPEN-INWONER-DAST-PLAN.md` in `<WORK_DIR>`. This is the specification; read it first and follow it. Its relative links (e.g. `../../scripts/...`) point into `<COURSE_REPO>`, not `<WORK_DIR>`.
+2. `Todo.md` in `<WORK_DIR>`. It sets the group's roles, naming and open placeholders. **Where it conflicts with the plan, `Todo.md` wins.**
+3. `<COURSE_REPO>`:
+   - `docs/final-group-project/README.md`, `DYNAMIC-START.md`, `TEMPLATES.md`, `COMPONENTS.md`: project rules, the bounded review bridge, templates.
+   - `scripts/exercise-08/agent_workflow.py`, `workflow_contracts.py`, `deepagent_sast_demo.py`, `tests/test_agent_workflow.py`: `StagePolicy`, `run_agent_stage`, `parse_output`, `covered`, `observed_reads`, the decision contract, and the scripted test model (`ModelWithTools`, `read_calls`, `reply`).
+   - `scripts/exercise-09/agentic_dast_xss.py`: `collect_response` and the loopback fixture pattern. This is the basis of the HTTP tool.
+   - `scripts/exercise-04a/source_reader.py`: `FixtureStore`, used to register evidence artifacts.
+   - `scripts/exercise-01a/skills/authorization-review/SKILL.md`, `scripts/exercise-01a/skill_files.py`, `scripts/extras/exercise-23/skills/security-report/SKILL.md`.
+
+Import course modules by adding the relevant `<COURSE_REPO>/scripts/...` folders to `sys.path` at runtime, with paths resolved from the `COURSE_REPO` setting. The course examples assume they run from `<COURSE_REPO>`, so resolve every course path against `<COURSE_REPO>`, never against the current directory. **Do not edit, copy over, or write anything inside `<COURSE_REPO>`.**
+
+## Hard rules
+- **No external access.** Do NOT clone, pull, fetch or download anything from GitHub or any other remote. This includes `git clone/pull/fetch/push`, `pip install`, `docker pull`, `curl`/`wget`, web search and web fetch.
+- **Do not look up open-inwoner online.** The open-inwoner application is NOT available locally, and you must not try to get it. Treat every **[confirm]** item in the plan as unknown. Make it configurable. Do not guess it from outside sources.
+- **Allowed network traffic:** only `127.0.0.1` (your own local stand-in server) and, only if I explicitly ask for a live run, the model endpoint already configured in the course environment. By default, use the scripted model.
+- **Never use `scripts/exercise-08/fetch_url_tool.py`.** It is intentionally vulnerable to SSRF.
+- **This repository is public.** Never write secrets (API keys, cookies, session IDs, CSRF tokens, passwords) or personal details (user names, home-directory or other absolute paths) into code, config, prompts, logs or run records. Store only paths relative to `<WORK_DIR>`.
+- **Git:** do not commit or push. I will review and commit.
+
+## Environment
+- Use the course's Python 3.12 environment, not the system default (3.14). Find it from the setup section of `<COURSE_REPO>/README.md`. If you can't find it, stop and ask me. Don't install anything.
+- Use only packages already installed (e.g. `httpx`, `deepagents`, `pydantic`, `langsmith`). If something is missing, report it instead of installing it.
+
+## Group conventions (from `Todo.md`)
+- **Skill location:** the skill lives in `skill/bola-evidence-review/SKILL.md`. Use that path instead of the plan's `oip-runtime-authorization` name. If the folder already exists, extend it rather than overwriting it.
+- **Session labels:** `user_a` (attacker), `user_b` (victim, owns the seeded objects), `user_c` (user_b's contact, for the positive control), `anonymous`. These replace the plan's alice, bob, carol and anon. The `admin` session is used only by seed code, never exposed to the model.
+- **Placeholders:** `{{INTERACTION_ID}}`, `{{EVIDENCE_REF}}`, `{{SESSION_LABELS}}`, `{{OWNER_MARKER}}`, `{{SCOPE_ENDPOINTS}}`.
+  - Each value belongs to one teammate.
+  - Where your code needs a concrete value, define it once, in `config/project.json` or the contracts module, and mark it `"proposed": true`.
+  - In skill and prompt text, keep the `{{NAME}}` placeholders and fill them from config at runtime.
+  - Do not tick items off in `Todo.md`.
+- **Ownership:** keep files split by owner, so each teammate can review their own part:
+
+| Owner role | Files |
+| --- | --- |
+| Endpoint mapping | `src/seed.py`, `src/crawl.py`, `config/target_config.json` |
+| Skill and prompts | `skill/bola-evidence-review/`, `prompts/` (one file per stage) |
+| HTTP tool | `src/oip_http.py`, `src/fake_oip.py` |
+| Workflow | `src/contracts.py`, `src/workflow.py`, `src/compare.py`, `config/project.json` |
+
+## What to build (all inside `<WORK_DIR>`)
+1. **`config/target_config.json`.** Base URL, port, login path, form field names, the URL patterns per feature (plans, actions, contacts, messages, documents, profile, admin), and the deny list. Every **[confirm]** item from the plan goes here as a value I can edit later. Code reads from this file. No hard-coded open-inwoner paths.
+2. **`src/fake_oip.py`.** A small loopback-only stand-in (`127.0.0.1`, random free port), built with the standard library the way Exercise 09's fixture is. It imitates the assumed OIP behaviour:
+   - a Django-style login form with a CSRF token and a session cookie;
+   - per-user plans, actions, messages and documents with UUIDs.
+
+   It needs two modes:
+   - `secure`: ownership enforced; another user's object returns 404, and anonymous requests get a 302 to login.
+   - `planted`: exactly three views (V1–V3 in the plan) skip the ownership check. Record which ones in a manifest.
+
+   Label all records from it as `simulated`.
+3. **`src/oip_http.py`.** The custom tool. Every limit in plan section 5a is enforced in Python:
+   - exact origin match; no redirects followed;
+   - method rules, and POST only to recorded forms that target seeded objects;
+   - the path deny list;
+   - per-stage and per-run request budgets, a response size cap, a timeout and a rate limit;
+   - one session per label, with login and CSRF handled by Python;
+   - secrets removed before anything is saved or returned.
+
+   Every result carries an `{{INTERACTION_ID}}`. Blocked requests return a result with `blocked_reason` and are recorded.
+4. **`src/seed.py`** (stage 0). Creates the test users and user_b's objects, each containing a unique `{{OWNER_MARKER}}` (the plan calls this a canary). Writes `seed.json`.
+5. **`src/crawl.py`** (stage 1, Map). A deterministic, same-origin, GET-only crawler with a depth limit. Writes `endpoints.json`, the source for `{{SCOPE_ENDPOINTS}}`.
+6. **`skill/bola-evidence-review/SKILL.md`.** Adapted from `authorization-review`, with the decision-rules table from plan section 4. Check it with `<COURSE_REPO>/scripts/exercise-01a/skill_files.py` (`load_skill`) and make sure it loads cleanly.
+7. **`prompts/`.** Instructions for the plan, verify and report stages, using the `{{...}}` placeholders.
+8. **`src/contracts.py`.** Pydantic models for each stage's handoff, built on the Exercise 08 decision contract, with an `{{EVIDENCE_REF}}` that cites `{{INTERACTION_ID}}` plus a line range.
+9. **`src/workflow.py`** (stages 2–5):
+   - Plan and Verify are bounded DeepAgents stages using `StagePolicy` and `run_agent_stage`.
+   - Verify runs once per test.
+   - A deterministic marker and owner-comparison check can be switched on with `--canary-check`. This is the "one change" for the experiment.
+   - Python validates each stage's output before the next stage starts. Failures are recorded by type: `blocked_tool_request`, `invalid_model_output`, `missing_evidence`, `timeout`, `backend_unavailable`.
+   - Report uses the `security-report` skill.
+   - CLI flags: `--mode scripted|live`, `--target-config`, `--target fake-secure|fake-planted|real`, `--canary-check`, `--output-dir`. Default is `scripted` with `fake-secure`.
+10. **`results/<run-id>/` run records.** `.gitignore` already ignores `results/`. Save the config (model ID, prompt and skill hashes, target mode), each stage's input, output, status and seconds, every tool call, model call counts, and failures. Store only relative paths.
+11. **`src/compare.py`.** Compares two runs test by test. On the planted target it reports recall against V1–V3 and false alarms against C1–C4 and P1. On the secure target it reports counts only.
+12. **`tests/`.** Offline tests with the scripted model, covering at least:
+    - the tool rejects a different host, a different port, a denied path, a DELETE, and an over-budget request, each with a saved `blocked_reason`;
+    - secrets and absolute paths never appear in saved records;
+    - a citation outside the recorded reads fails provenance checks;
+    - an unknown artifact gives an unresolved decision;
+    - if the positive control P1 fails, every decision becomes unresolved;
+    - on `fake-planted`, V1–V3 are supported; on `fake-secure`, C1–C4 are rejected.
+13. **`RUNNING.md`.** How to set `COURSE_REPO`, run the tests, and run each scripted configuration from `<WORK_DIR>`.
+
+## Order of work
+Follow plan section 7 and stop to check in after each step:
+1. Build `config/`, `src/fake_oip.py` and `src/oip_http.py`, plus the tool tests (M2).
+2. Build seed, crawl, contracts, the skill and the prompts, and get one test running from start to `report.md` in scripted mode (M3).
+3. Build the complete workflow and `compare.py`; run baseline and `--canary-check` scripted runs on both fake targets (M4–M5, scripted).
+
+Keep the first version simple. Get one working path from start to report before adding anything else.
+
+## When you finish, report back with
+- the files created, grouped by owner, with a one-line purpose for each;
+- the exact commands to rerun every test and scripted run, from `<WORK_DIR>`;
+- test results, with real output, including any failures;
+- the comparison table (baseline vs `--canary-check`) with numerators and denominators;
+- every proposed placeholder value, and which teammate must confirm it;
+- every assumption you made about open-inwoner and where it lives in `config/target_config.json`, so the group can correct it once the real app is available;
+- anything you could not do because of the no-external-access rule.
