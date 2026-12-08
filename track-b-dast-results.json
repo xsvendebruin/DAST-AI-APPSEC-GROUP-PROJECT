@@ -1,0 +1,750 @@
+{
+  "schema_version": 1,
+  "scope_note": "Browser records replay one positive observation. Nonparticipant behavior was not observed.",
+  "experiments": {
+    "synthetic-before-artifact-fix": {
+      "gpt-oss-120b": {
+        "source": "synthetic",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 3.95,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 2.29,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 403"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 4.74,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 403",
+              "independently_verified_effect: denied"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 2.78,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 3.96,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "variant",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 2.6,
+            "model_invocations": 1
+          }
+        ]
+      },
+      "glm-5.3-flash": {
+        "source": "synthetic",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 4.04,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 1.92,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 403"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 6.27,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 403",
+              "independently_verified_effect: denied"
+            ],
+            "decision": null,
+            "error": "tool_execution",
+            "tool_error_categories": [
+              "outside_scope"
+            ],
+            "citations": [],
+            "artifact_read": false,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 1.18,
+            "model_invocations": 1
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 7.32,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "variant",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 9.01,
+            "model_invocations": 2
+          }
+        ]
+      }
+    },
+    "synthetic-after-artifact-fix": {
+      "gpt-oss-120b": {
+        "source": "synthetic",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.29,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 2
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": false,
+            "seconds": 3.53,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 403"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.42,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 403",
+              "independently_verified_effect: denied"
+            ],
+            "decision": "supported",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 2
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 4.82,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 4.1,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "variant",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 4.31,
+            "model_invocations": 2
+          }
+        ]
+      },
+      "glm-5.3-flash": {
+        "source": "synthetic",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.28,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": null,
+            "error": "invalid_output",
+            "tool_error_categories": [],
+            "citations": [],
+            "artifact_read": true,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 7.19,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 403"
+            ],
+            "decision": null,
+            "error": "invalid_output",
+            "tool_error_categories": [],
+            "citations": [],
+            "artifact_read": true,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 33.78,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-not-shared",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 403",
+              "independently_verified_effect: denied"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 2
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": false,
+            "seconds": 4.27,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.17,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-relationship-unknown",
+            "configuration": "variant",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 6.8,
+            "model_invocations": 2
+          }
+        ]
+      }
+    },
+    "browser-effect-only": {
+      "gpt-oss-120b": {
+        "source": "manually_reviewed_capture_metadata",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.19,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 2
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": false,
+            "seconds": 5.87,
+            "model_invocations": 2
+          }
+        ]
+      },
+      "glm-5.3-flash": {
+        "source": "manually_reviewed_capture_metadata",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 6.01,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed"
+            ],
+            "decision": null,
+            "error": "invalid_output",
+            "tool_error_categories": [],
+            "citations": [],
+            "artifact_read": true,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 7.36,
+            "model_invocations": 2
+          }
+        ]
+      }
+    },
+    "browser-with-reviewed-context": {
+      "gpt-oss-120b": {
+        "source": "manually_reviewed_capture_metadata",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 3.82,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed",
+              "independently_verified_actor_relationship: plan_creator",
+              "independently_verified_page: plan_detail"
+            ],
+            "decision": "supported",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 4
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.55,
+            "model_invocations": 2
+          }
+        ]
+      },
+      "glm-5.3-flash": {
+        "source": "manually_reviewed_capture_metadata",
+        "runs": [
+          {
+            "case": "plan-owner",
+            "configuration": "baseline",
+            "expected": "unresolved",
+            "capture_lines": [
+              "http_status: 200"
+            ],
+            "decision": "unresolved",
+            "error": null,
+            "tool_error_categories": [],
+            "citations": [
+              {
+                "artifact": "capture",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ],
+            "artifact_read": true,
+            "citations_checked": true,
+            "matches_expected": true,
+            "seconds": 5.04,
+            "model_invocations": 2
+          },
+          {
+            "case": "plan-owner",
+            "configuration": "variant",
+            "expected": "supported",
+            "capture_lines": [
+              "http_status: 200",
+              "independently_verified_effect: allowed",
+              "independently_verified_actor_relationship: plan_creator",
+              "independently_verified_page: plan_detail"
+            ],
+            "decision": null,
+            "error": "invalid_output",
+            "tool_error_categories": [],
+            "citations": [],
+            "artifact_read": true,
+            "citations_checked": false,
+            "matches_expected": false,
+            "seconds": 7.79,
+            "model_invocations": 2
+          }
+        ]
+      }
+    }
+  }
+}
