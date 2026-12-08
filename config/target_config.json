@@ -1,0 +1,68 @@
+{
+  "_about": "Target settings for seed (stage 0) and map (stage 1). Values marked confirmed come from discovery.md; everything else is a proposal to check. No secrets here: sessions come from OIP_COOKIE_<ACTOR> environment variables.",
+  "base_url": "http://127.0.0.1:9000",
+  "actors": {
+    "alice": "attacker: an ordinary resident, not a participant in bob's objects",
+    "bob": "owner: holds the seeded private objects",
+    "carol": "bob's contact: a participant in the shared plan (positive control for legitimate sharing)"
+  },
+  "identity_path": "/profile/",
+  "denial_redirects": ["/accounts/login", "/admin/login"],
+  "crawl": {
+    "actors": ["bob", "alice"],
+    "start_paths": ["/", "/sitemap/", "/collaborate/", "/inbox/", "/profile/"],
+    "max_depth": 3,
+    "max_pages": 40,
+    "skip_prefixes": ["/static/"],
+    "skip_extensions": [".css", ".js", ".map", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp", ".woff", ".woff2", ".ttf"]
+  },
+  "scope": [
+    {
+      "id": "plan_detail",
+      "path_template": "/collaborate/<uuid>/",
+      "kind": "plan",
+      "policy": "Only plan participants may view plan details. Creating the plan or a staff role is not enough without participation.",
+      "status": "confirmed",
+      "source": "discovery.md"
+    },
+    {
+      "id": "conversation",
+      "path_template": "/inbox/conversation/<uuid>/",
+      "kind": "conversation",
+      "policy": "Only conversation participants may read the messages.",
+      "status": "confirmed",
+      "source": "discovery.md"
+    },
+    {
+      "id": "profile",
+      "path_template": "/profile/",
+      "kind": "profile",
+      "policy": "Signed-in account sees only its own profile; anonymous is redirected to login. Authentication control, not object level.",
+      "status": "confirmed",
+      "source": "discovery.md"
+    }
+  ],
+  "seed_objects": [
+    {
+      "ref": "bob-plan-private",
+      "owner": "bob",
+      "endpoint": "plan_detail",
+      "shared_with": [],
+      "put_canary_in": "the plan title or goal"
+    },
+    {
+      "ref": "bob-plan-shared",
+      "owner": "bob",
+      "endpoint": "plan_detail",
+      "shared_with": ["carol"],
+      "put_canary_in": "the plan title or goal"
+    },
+    {
+      "ref": "bob-conversation",
+      "owner": "bob",
+      "endpoint": "conversation",
+      "shared_with": [],
+      "put_canary_in": "the first message"
+    }
+  ]
+}
