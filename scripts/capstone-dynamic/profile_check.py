@@ -93,9 +93,14 @@ def review(model, evidence, *, assignment="Assess whether the captured anonymous
     policy = StagePolicy(
         record, can_read=True, deadline=started + timing_limits()[0], require_first_read=True,
     )
+    artifact_id = "capture"
     prompt = stage_prompt(
         "validation",
-        {"validation": "Return exactly one decision for review-1. Cite the lines read."},
+        {"validation": (
+            f'Read the evidence first with read_fixture_source({{"artifact": "{artifact_id}"}}). '
+            "Use only that exact ID, not the path or the full catalog entry. "
+            "Return exactly one decision for review-1. Cite the lines read."
+        )},
         load_skill(skill_dir).body,
     )
     task = {
@@ -109,7 +114,7 @@ def review(model, evidence, *, assignment="Assess whether the captured anonymous
                 "\n".join(f"{key}: {value}" for key, value in evidence.items()) + "\n",
                 encoding="utf-8",
             )
-            store = FixtureStore(root, "profile-evidence", {"capture": "evidence.md"})
+            store = FixtureStore(root, "profile-evidence", {artifact_id: "evidence.md"})
             with tracing_context(enabled=False):
                 message = run_agent_stage("validation", prompt, task, model, store, policy)
             decisions = parse_output("validation", message).decisions
