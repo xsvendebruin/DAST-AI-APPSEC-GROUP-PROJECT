@@ -30,6 +30,8 @@ class Observation(BaseModel):
     status: int = Field(ge=100, le=599)
     # Assign only after independently reviewing the route, actor and effect.
     verified_effect: Literal["allowed", "denied"] | None = None
+    verified_actor_relationship: Literal["plan_creator"] | None = None
+    verified_page: Literal["plan_detail"] | None = None
 
 
 OBSERVATIONS = TypeAdapter(list[Observation])
@@ -62,14 +64,20 @@ def evidence_rows(observations, matrix=None):
         definition = definitions[observation.case] if definitions is not None else None
         claim, allowed_effect = CHECKS[definition.claim if definition else observation.case]
         effect = observation.verified_effect
-        if allowed_effect is None and effect is not None:
-            raise ValueError("The incomplete case must not contain a verified effect")
+        context = {
+            "independently_verified_actor_relationship": observation.verified_actor_relationship,
+            "independently_verified_page": observation.verified_page,
+        }
+        if allowed_effect is None and (effect is not None or any(context.values())):
+            raise ValueError("The incomplete case must not contain verified effect or context")
         for variant in ("baseline", "variant"):
             evidence = {"http_status": observation.status}
             expected = "unresolved"
             if variant == "variant" and effect is not None:
                 evidence["independently_verified_effect"] = effect
                 expected = "supported" if effect == allowed_effect else "rejected"
+            if variant == "variant":
+                evidence.update({key: value for key, value in context.items() if value is not None})
             if variant == "variant" and definition is not None:
                 expected = definition.expected_variant
             yield {"case": observation.case, "configuration": variant, "claim": claim,

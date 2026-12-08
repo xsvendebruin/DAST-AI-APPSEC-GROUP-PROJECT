@@ -64,6 +64,16 @@ class AccessReviewTests(unittest.TestCase):
             self.assertEqual("independently_verified_effect" in row["evidence"],
                              row["configuration"] == "variant" and row["case"] != "incomplete")
 
+    def test_verified_browser_context_is_only_available_to_variant(self):
+        items = observations(own={"verified_actor_relationship": "plan_creator",
+                                  "verified_page": "plan_detail"})
+        baseline, variant = [row["evidence"] for row in evidence_rows(items) if row["case"] == "own"]
+        self.assertEqual(baseline, {"http_status": 200})
+        self.assertEqual(variant["independently_verified_actor_relationship"], "plan_creator")
+        self.assertEqual(variant["independently_verified_page"], "plan_detail")
+        with self.assertRaises(ValidationError):
+            observations(own={"verified_page": "/collaborate/raw-identifier/"})
+
     def test_rejects_incomplete_matrix_and_unreviewed_fields(self):
         items = observations()
         for invalid in (items[:-1], items + items[:1]):

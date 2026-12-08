@@ -80,5 +80,11 @@ provided evidence only; it does not contact the application. Check the
 report for failed runs and mismatches, and review the cited evidence before
 accepting any conclusion.
 
+For the plan-detail positive control, the variant can also receive the labels
+`"verified_actor_relationship": "plan_creator"` and
+`"verified_page": "plan_detail"` when independently confirmed. These labels
+describe the observation, not the participation policy. Do not include actual
+actor or plan identifiers. The baseline still receives only the HTTP status.
+
 For details on the workflow and tests, see the
 [harness guide](scripts/capstone-dynamic/README.md).
